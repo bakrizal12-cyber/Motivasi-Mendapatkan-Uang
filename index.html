@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat - AI Advisor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #212121;
+      color: #ececec;
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #2e2e2e;
+      position: sticky;
+      top: 0;
+      background: #212121;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #ececec;
+    }
+
+    .topbar-left svg { width: 20px; height: 20px; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-plus {
+      background: #10a37f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-share {
+      background: transparent;
+      border: 1px solid #3e3e3e;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-family: 'Sora', sans-serif;
+      color: #ececec;
+      cursor: pointer;
+    }
+
+    /* CHAT AREA */
+    .chat-container {
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 120px;
+      flex: 1;
+    }
+
+    /* USER MESSAGE */
+    .msg-user {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 24px;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .msg-user .bubble {
+      background: #2f2f2f;
+      color: #ececec;
+      border-radius: 18px 18px 4px 18px;
+      padding: 13px 18px;
+      max-width: 75%;
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+
+    /* AI MESSAGE */
+    .msg-ai {
+      margin-bottom: 32px;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .ai-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #10a37f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ai-avatar svg { width: 15px; height: 15px; }
+
+    .ai-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ececec;
+    }
+
+    .ai-body {
+      font-size: 15px;
+      line-height: 1.78;
+      color: #dcdcdc;
+    }
+
+    .ai-body p { margin-bottom: 10px; }
+
+    .ai-body strong { font-weight: 600; color: #ffffff; }
+
+    /* SECTION HEADERS */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 22px 0 10px;
+    }
+
+    .dot {
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-red    { background: #e24b4a; }
+    .dot-green  { background: #10a37f; }
+    .dot-yellow { background: #ef9f27; }
+    .dot-blue   { background: #378add; }
+    .dot-purple { background: #7f77dd; }
+    .dot-white  { background: #888; }
+    .dot-fire   { background: #e24b4a; }
+
+    hr.divider {
+      border: none;
+      border-top: 1px solid #2e2e2e;
+      margin: 24px 0;
+    }
+
+    /* LISTS */
+    ul.blist, ol.nlist {
+      padding-left: 4px;
+      margin-bottom: 10px;
+    }
+
+    ul.blist li, ol.nlist li {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: #dcdcdc;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    ul.blist li::before {
+      content: '•';
+      color: #888;
+      flex-shrink: 0;
+    }
+
+    ol.nlist { counter-reset: step; list-style: none; }
+    ol.nlist li { counter-increment: step; }
+    ol.nlist li::before {
+      content: counter(step) '.';
+      font-weight: 600;
+      color: #888;
+      flex-shrink: 0;
+      min-width: 18px;
+    }
+
+    /* CALLOUT BOXES */
+    .callout {
+      background: #2a2a2a;
+      border-left: 3px solid #10a37f;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 14px;
+      color: #dcdcdc;
+      line-height: 1.65;
+    }
+
+    .callout.amber { border-color: #ef9f27; }
+    .callout.blue  { border-color: #378add; }
+    .callout.red   { border-color: #e24b4a; }
+
+    .callout strong { color: #fff; }
+
+    /* TABLE */
+    .plan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+    .plan-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #2a2a2a;
+      color: #10a37f;
+      font-weight: 600;
+      border-bottom: 1px solid #333;
+    }
+    .plan-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #2a2a2a;
+      color: #dcdcdc;
+    }
+    .plan-table tr:last-child td { border-bottom: none; }
+
+    /* INPUT AREA */
+    .input-area {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      background: #212121;
+      padding: 14px 16px 20px;
+      border-top: 1px solid #2a2a2a;
+    }
+
+    .input-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #2f2f2f;
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .input-inner span {
+      font-size: 13px;
+      color: #666;
+      flex: 1;
+    }
+
+    .input-icons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-icons svg {
+      width: 18px;
+      height: 18px;
+      fill: #666;
+      cursor: pointer;
+    }
+
+    .rec-btn {
+      width: 30px; height: 30px;
+      background: #10a37f;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rec-btn svg { width: 14px; height: 14px; fill: #fff; }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11.5px;
+      color: #555;
+      margin-top: 8px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .chat-container { padding: 20px 14px 120px; }
+      .msg-user .bubble { max-width: 90%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="10" fill="#10a37f"/>
+      <path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    ChatGPT
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="margin-left:2px">
+      <path d="M6 9l6 6 6-6" stroke="#888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-plus">✦ Get Plus</button>
+    <button class="btn-share">Share</button>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-container">
+
+  <!-- USER -->
+  <div class="msg-user">
+    <div class="bubble">
+      Gua sebenrnya waktu itu udah nyobain freelance sebagai deskcollector selama 3 bulan. Sekarang bingung gimana cara dapetin uangnya lagi. Tapi sebenrnya gua juga ada invest di crypto yaitu Solana, jadi gua main spot, pas harga naik, gua jual sebagian, nanti pas harga turun sekitar 1 mingguan, gua beli lagi dengan keuntungan dari profit nya. Nah disitu dapet kecil, gua mau dapetin uang dengan cara lain bro selain di crypto, gimana nih bro? Gua merasa gk pede kerja di real life bro, badan gua kecil kurus, tinggi 167cm berat badan cuman 45Kg, ntah kenapa menurun, kek nya semenjak begadang 2 bulanan belakangan ini jadi menurun, padahal awalnya 50kg. Lemes, jadi gk pede keluar rumah, gimana caranya biar pede bro? apa gua bisa diterima kerja diluar? Nah terus buat kerjaan lain kalo dari online gimana bro? gua bener bener bingung caranya tuh, gua udah kulik kulik sebenrnya platform freelance, tapi kek gk paham, ternyata hal yang gua pelajarin belom sampe ditahap freelance kek nya, soalnya gua gk paham sama sekali sama yang dibutuhin client yang gua liat liat di platform itu. Ntah ada permintaan copywriter pun gua gk pede ambil. Sama sama gk pede sebenrnya mau di reallife ataupun online, heran. Apa karna gua keseringan ngocok ya bro? tiap hari ngocok soalnya, cuman hari ini engga deh kek nya, bosen soalnya. Gua masih bingung. Oh iya, gua sebenrnya suka gambar gambar tracing tracing gitu sih, tapi udah sekitar 1 tahunan gk ngelakuin itu lagi. Dan gua liat di platform freelance pun gk ada permintaan tracing yang gua sukain, soalna gua cuman tracing aja gk gua kasih warna, jadi gambar cuman garis dan background putih. Tapi gua punya konsep unik dan gk kaku sih, kek ada misteri dan dark nya di gambar gambar buatan gua. Itu aja sih keresaahan gua, bingung gimana caranya dapetin uang.
+    </div>
+  </div>
+
+  <!-- AI -->
+  <div class="msg-ai">
+    <div class="ai-header">
+      <div class="ai-avatar">
+        <svg viewBox="0 0 41 41" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M37.532 16.87a9.963 9.963 0 0 0-.856-8.184 10.078 10.078 0 0 0-10.855-4.835 9.964 9.964 0 0 0-6.52-3.593 10.078 10.078 0 0 0-10.517 4.985 9.964 9.964 0 0 0-6.664 4.834 10.078 10.078 0 0 0 1.24 11.817 9.965 9.965 0 0 0 .856 8.185 10.079 10.079 0 0 0 10.855 4.835 9.965 9.965 0 0 0 6.52 3.594 10.079 10.079 0 0 0 10.517-4.985 9.965 9.965 0 0 0 6.664-4.835 10.079 10.079 0 0 0-1.24-11.818zm-17.526 24.6a7.48 7.48 0 0 1-4.795-1.703c.061-.033.168-.091.237-.134l7.964-4.6a1.294 1.294 0 0 0 .655-1.134V19.054l3.366 1.944a.12.12 0 0 1 .066.092v9.299a7.505 7.505 0 0 1-7.493 7.48zM6.392 33.102a7.471 7.471 0 0 1-.894-5.023c.06.036.162.099.237.141l7.964 4.6a1.297 1.297 0 0 0 1.308 0l9.724-5.614v3.888a.12.12 0 0 1-.048.103L16.32 36.56a7.505 7.505 0 0 1-9.928-3.457zm-2.255-16.83A7.47 7.47 0 0 1 8.005 12.4c0 .068-.004.19-.004.274v9.201a1.294 1.294 0 0 0 .654 1.132l9.723 5.614-3.366 1.944a.12.12 0 0 1-.114.012L7.044 25.55a7.505 7.505 0 0 1-2.907-9.278zm27.658 6.437l-9.724-5.615 3.367-1.943a.121.121 0 0 1 .114-.012l7.857 4.532a7.5 7.5 0 0 1-1.158 13.528v-9.476a1.293 1.293 0 0 0-.456-1.014zm3.35-5.043c-.059-.037-.162-.099-.236-.141l-7.965-4.6a1.298 1.298 0 0 0-1.308 0l-9.723 5.614v-3.888a.12.12 0 0 1 .048-.103l7.857-4.532a7.5 7.5 0 0 1 11.327 7.65zm-21.063 6.929l-3.367-1.944a.12.12 0 0 1-.065-.092v-9.299a7.5 7.5 0 0 1 12.293-5.756c-.06.033-.169.09-.237.134l-7.965 4.6a1.294 1.294 0 0 0-.654 1.132zm1.829-3.943l4.33-2.501 4.332 2.5v4.999l-4.331 2.5-4.331-2.5z" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="ai-name">ChatGPT</span>
+    </div>
+
+    <div class="ai-body">
+      <p>Gue bakal jawab jujur ya—karena posisi lo sekarang itu <strong>bukan gak bisa dapet uang</strong>, tapi lagi "ke-lock" di 3 hal ini:</p>
+
+      <ol class="nlist">
+        <li><strong>Fisik drop</strong> (kurus, lemes, begadang)</li>
+        <li><strong>Mental down</strong> (gak pede, overthinking)</li>
+        <li><strong>Arah kabur</strong> (skill ada, tapi gak tau dijual gimana)</li>
+      </ol>
+
+      <p>Dan itu saling nyambung semua.</p>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-red"></span> 1. Akar Masalah Utama Lo (Harus Lo Sadari Dulu)</div>
+      <p>Yang paling ngaruh itu ini:</p>
+      <ul class="blist">
+        <li>Begadang 2 bulan ❌</li>
+        <li>Berat turun 5kg ❌</li>
+        <li>Tiap hari ngocok ❌</li>
+      </ul>
+      <p>Itu kombinasi yang bikin:</p>
+      <ul class="blist">
+        <li>Energi drop</li>
+        <li>Otak lemot</li>
+        <li>Confidence ancur</li>
+        <li>Anxiety naik</li>
+      </ul>
+      <p>Jadi wajar banget lo ngerasa: <strong>"Gua gak pede kerja online / offline"</strong></p>
+      <div class="callout red">Ini bukan karena lo lemah… tapi karena badan + otak lo lagi <strong>kelelahan</strong></div>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-green"></span> 2. Solusi Cepat (Biar Lo Balik "Hidup" Lagi)</div>
+      <p>Fokus 7 hari dulu, <strong>jangan mikir uang dulu</strong>.</p>
+
+      <div class="callout">
+        <strong>RESET 7 HARI:</strong><br/>
+        • Tidur max jam 11 malam<br/>
+        • Makan 3x (telur, nasi, tempe udah cukup)<br/>
+        • Stop ngocok (minimal tahan 3–5 hari dulu)<br/>
+        • Jalan kaki 10–15 menit tiap hari
+      </div>
+
+      <ul class="blist">
+        <li>👉 Ini bukan motivasi doang</li>
+        <li>👉 Ini <strong>"restart sistem lo"</strong></li>
+      </ul>
+      <p>Kalau ini bener → confidence naik sendiri</p>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-yellow"></span> 3. Soal "Gak Pede Kerja"</div>
+      <p>Denger ya:</p>
+      <div class="callout amber"><strong>Dunia kerja itu gak peduli badan lo kecil.</strong></div>
+      <p>Yang penting:</p>
+      <ul class="blist">
+        <li>Bisa ngerjain</li>
+        <li>Bisa komunikasi dikit</li>
+      </ul>
+      <p>Banyak orang yang kurus, pendiem, introvert — tapi tetap dapet uang karena punya skill.</p>
+      <p>Jadi masalah lo bukan fisik.</p>
+      <p>👉 Masalah lo: <strong>belum punya "senjata jualan"</strong></p>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-blue"></span> 4. Cara Dapetin Uang (Realistis Buat Lo)</div>
+      <p>Kita gak akan pakai cara ribet. Kita pakai yang dekat sama lo sekarang.</p>
+
+      <p><strong>🔹 OPTION 1 — Balik ke Freelance (Tapi Cara Bener)</strong></p>
+      <p>Masalah lo kemarin: <em>"Gua gak ngerti kebutuhan client"</em> — Normal.</p>
+      <p>Solusinya bukan belajar teori… tapi:</p>
+      <div class="callout blue">
+        <strong>🔥 STRATEGI: Jangan cari job → tiru job</strong><br/><br/>
+        Contoh:<br/>
+        Liat job: "Bikin landing page" → Liat hasil orang lain → Tiru 80%<br/><br/>
+        👉 Lo gak perlu jago, cukup bisa <strong>"meniru dengan rapi"</strong>
+      </div>
+
+      <p><strong>🔹 OPTION 2 — Manfaatin Skill Tracing Lo (INI POTENSI BESAR)</strong></p>
+      <p>Lo bilang gambar lo ada feel misterius & dark. Ini justru <strong>niche bagus</strong>.</p>
+      <p>Masalahnya: lo jual "tracing biasa". Padahal harusnya lo jual:</p>
+      <div class="callout">
+        💡 <strong>Ubah jadi:</strong><br/>
+        • "Custom Dark Line Art Portrait"<br/>
+        • "Mystery Style Illustration"<br/>
+        • "Minimalist Horror Line Art"<br/><br/>
+        👉 Sama skill, beda branding = <strong>beda harga</strong>
+      </div>
+      <p>Cara jualnya — upload ke TikTok, Instagram, Fiverr dengan konten:</p>
+      <ul class="blist">
+        <li>Before → After</li>
+        <li>Proses tracing</li>
+        <li>Hasil final (aesthetic)</li>
+      </ul>
+      <p>👉 Orang beli bukan karena tracing. Tapi karena <strong>"feeling"</strong> dari karya lo.</p>
+
+      <p><strong>🔹 OPTION 3 — Jasa Simple (Tanpa Skill Tinggi)</strong></p>
+      <p>Kalau masih bingung, ambil yang gampang:</p>
+      <ul class="blist">
+        <li>Jasa ketik ulang PDF → Word</li>
+        <li>Rapihin data Excel</li>
+        <li>Download & kumpulin file</li>
+        <li>Rename file banyak</li>
+      </ul>
+      <div class="callout amber">👉 Ini banyak banget di freelance, tapi orang sering anggap remeh</div>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-purple"></span> 5. Soal Crypto Lo (Udah Bener)</div>
+      <p>Yang lo lakuin di Solana itu udah termasuk trading basic, lumayan buat nambah kecil-kecil. Tapi:</p>
+      <div class="callout red">
+        <strong>Jangan jadi sumber utama</strong> — karena gak stabil & perlu modal besar buat kerasa
+      </div>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-white"></span> 6. Kenapa Lo Ngerasa "Bingung Banget"</div>
+      <p>Karena lo:</p>
+      <ul class="blist">
+        <li>Mau uang ✅</li>
+        <li>Tapi badan lemah ❌</li>
+        <li>Mental drop ❌</li>
+        <li>Skill belum yakin ❌</li>
+      </ul>
+      <p>Jadi otak lo overload.</p>
+
+      <hr class="divider" />
+
+      <div class="section-title"><span class="dot dot-fire"></span> 7. Jalan Paling Masuk Akal Buat Lo</div>
+      <p>Gue ringkasin biar jelas:</p>
+
+      <table class="plan-table">
+        <thead>
+          <tr>
+            <th>Periode</th>
+            <th>Fokus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Minggu 1</strong></td>
+            <td>Perbaiki tidur & makan. Stop ngocok dulu.</td>
+          </tr>
+          <tr>
+            <td><strong>Minggu 2</strong></td>
+            <td>Mulai gambar lagi (1 hari 1 karya). Upload ke TikTok / IG.</td>
+          </tr>
+          <tr>
+            <td><strong>Minggu 3</strong></td>
+            <td>Buka jasa kecil — 20k–50k dulu gak masalah.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <hr class="divider" />
+
+      <p>💬 <strong>Terakhir (Jujur Banget)</strong></p>
+      <p>Lo itu bukan gak bisa. Lo lagi: <strong>capek + kehilangan arah + kebanyakan tekanan</strong>. Dan itu bisa dibenerin pelan-pelan.</p>
+
+      <div class="callout">
+        Kalau lo mau, gue bisa bantu lebih detail:<br/>
+        • Ide konten gambar lo biar bisa viral<br/>
+        • Cara dapet client pertama (step by step)<br/>
+        • Roadmap biar lo bisa dapet 1 juta pertama<br/><br/>
+        Tinggal bilang aja: 👉 <strong>"Gue mau fokus yang mana bro"</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- INPUT AREA -->
+<div class="input-area">
+  <div class="input-inner">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:20px;height:20px;fill:#666;flex-shrink:0;cursor:pointer">
+      <path d="M12 5v14M5 12h14" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span>Ask anything</span>
+    <div class="input-icons">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0z"/>
+      </svg>
+      <div class="rec-btn">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 14 0h-2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p class="disclaimer">ChatGPT can make mistakes. Check important info.</p>
+</div>
+
+</body>
+</html>
